@@ -125,7 +125,7 @@ def _get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
 
     rows = conn.execute(
         f"""
-        SELECT date, COALESCE(description, '') AS description, category, amount
+        SELECT id, date, COALESCE(description, '') AS description, category, amount
         FROM expenses
         WHERE {' AND '.join(clauses)}
         ORDER BY date DESC, id DESC
@@ -340,9 +340,20 @@ def edit_expense(id):
     return "Edit expense — coming in Step 8"
 
 
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["POST"])
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    conn.execute(
+        "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+        (id, session["user_id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

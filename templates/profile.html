@@ -81,6 +81,7 @@
                             <th>Description</th>
                             <th>Category</th>
                             <th class="tx-amount-col">Amount</th>
+                            <th class="tx-actions-col"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,6 +91,15 @@
                             <td>{{ tx.description }}</td>
                             <td><span class="category-badge">{{ tx.category }}</span></td>
                             <td class="tx-amount-col">₹{{ "%.2f"|format(tx.amount) }}</td>
+                            <td class="tx-actions-col">
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_expense', id=tx.id) }}"
+                                    onsubmit="return confirm('Delete this expense?')"
+                                >
+                                    <button type="submit" class="btn-delete">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
